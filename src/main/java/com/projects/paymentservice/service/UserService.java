@@ -90,59 +90,9 @@ public class UserService {
                 .build();
     }
 }
-f (request.getPassword() == null || request.getPassword().trim().isEmpty()) {
-            throw new IllegalArgumentException("Password is required");
+if (email == null || email.trim().isEmpty()) {
+            throw new ValidationException("Email is required");
         }
 
-        String email = request.getEmail().trim().toLowerCase();
-
-        if (userRepository.findByEmail(email).isPresent()) {
-            throw new IllegalArgumentException("User already exists with email: " + email);
-        }
-
-        LocalDateTime now = LocalDateTime.now();
-
-        User user = User.builder()
-                .name(request.getName().trim())
-                .email(email)
-                .password(passwordEncoder.encode(request.getPassword()))
-                .createdAt(now)
-                .updatedAt(now)
-                .build();
-
-        User savedUser = userRepository.save(user);
-        return toUserResponse(savedUser);
-    }
-
-    public UserResponse getUserById(Long userId) {
-        if (userId == null || userId <= 0) {
-            throw new IllegalArgumentException("Invalid user id");
-        }
-
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userId));
-
-        return toUserResponse(user);
-    }
-
-    public UserResponse getUserByEmail(String email) {
-        if (email == null || email.trim().isEmpty()) {
-            throw new IllegalArgumentException("Email is required");
-        }
-
-        User user = userRepository.findByEmail(email.trim().toLowerCase())
-                .orElseThrow(() -> new IllegalArgumentException("User not found with email: " + email));
-
-        return toUserResponse(user);
-    }
-
-    private UserResponse toUserResponse(User user) {
-        return UserResponse.builder()
-                .id(user.getId())
-                .name(user.getName())
-                .email(user.getEmail())
-                .createdAt(user.getCreatedAt())
-                .updatedAt(user.getUpdatedAt())
-                .build();
-    }
-}
+        User existingUser = userRepository.findByEmail(email.trim().toLowerCase())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + email));
